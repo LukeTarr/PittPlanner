@@ -18,6 +18,11 @@
           <div class="jumbotron">
             <h1 class="display-4">Degree Progress</h1>
             <div class="progress" id="progress" style="height: 2em;">
+              <div class="progress-bar bg-info" id="progress-inner" role="progressbar"
+                style="width: <%= percent %>%" aria-valuenow="<%= percent %>" aria-valuemin="0"
+                aria-valuemax="100">
+                <%= percent %> %
+              </div>
             </div>
           </div>
         </div>
@@ -27,12 +32,13 @@
             <div class="row row-cols-1 row-cols-md-2 g-20">
               <div class="col">
                 <p class="lead">
-                  <% let credit=0; classes.forEach(element=> {
-                    credit = credit + parseInt(element.credits);
-                    }); %> <%- credit %> Credit Hours Complete
+                  <%= creditHours %> Credit Hours Complete
                 </p>
               </div>
               <div class="col" id="summary-tron">
+                <p class="lead" id="summary">
+                  <%= satisfiedCount %> Requirements Satisfied
+                </p>
               </div>
             </div>
           </div>
@@ -41,75 +47,45 @@
       <hr>
 
       <div class="row row-cols-1 row-cols-md-3 g-4">
-
-
-        <% let req_satified_counter=0; if (reqs) { %>
-          <% for( let index=0; index < reqs.length; index++ ) { %>
-
-            <div class="col">
-              <div class="card h-100">
-                <div class="card-body">
-                  <h5 class="card-title" id="<%-reqs[index].name%>">
-                    <%= reqs[index].name %>
-                  </h5>
-                  <% let counter=0; for( let j=0; j < classes.length; j++ ) { %>
-
-                    <% if (reqs[index].name===classes[j].requirement) { counter=counter + 1; %>
-
-                      <div class="d-flex justify-content-between align-items-center">
-                        <p class="mb-0">
-                          <%= classes[j].name %>
-                        </p>
-                        <form action="/remove" method="post">
-                          <small class="text-muted">
-                            <%= classes[j].credits %> hrs
-                              <span class="glyphicon glyphicon-remove"></span>
-                          </small>
-                          <input type="hidden" id="class" name="class" value="<%= classes[j].name %>">
-                          <button class="mt-0 btn" type="submit"><i class="bi bi-trash"></i></button>
-                        </form>
-                      </div>
-                      <% } %>
-                        <% } %>
+        <% for (const entry of progress) { %>
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title" id="<%= entry.requirement.name %>">
+                  <%= entry.requirement.name %>
+                </h5>
+                <% for (const course of entry.classes) { %>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <p class="mb-0">
+                      <%= course.name %>
+                    </p>
+                    <form action="/remove" method="post">
+                      <small class="text-muted">
+                        <%= course.credits %> hrs
+                          <span class="glyphicon glyphicon-remove"></span>
+                      </small>
+                      <input type="hidden" id="class" name="class" value="<%= course.name %>">
+                      <button class="mt-0 btn" type="submit"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                  <% } %>
+              </div>
+              <% if (!entry.satisfied) { %>
+                <div class="card-footer" style="background-color: rgba(91, 10, 38, 0.2);">
+                  <small class="text-muted-red">
+                    Incomplete: <%= entry.classes.length %>/ <%= entry.requirement.amount %> Classes Required
+                  </small>
                 </div>
-                <% if (reqs[index].amount> counter) { %>
-                  <div class="card-footer" style="background-color: rgba(91, 10, 38, 0.2);">
-                    <small class="text-muted-red">
-                      Incomplete: <%= counter %>/ <%= reqs[index].amount %> Classes Required
+                <% } else { %>
+                  <div class="card-footer" style="background-color: rgba(10,90,10,.2)">
+                    <small class="text-muted-green">
+                      Requirement Satisfied: <%= entry.requirement.amount %> Classes Required
                     </small>
                   </div>
-                  <% } else{ req_satified_counter=req_satified_counter + 1;%>
-                    <div class="card-footer" style="background-color: rgba(10,90,10,.2)">
-                      <small class="text-muted-green">
-                        Requirement Satisfied: <%= reqs[index].amount %> Classes Required
-                      </small>
-                    </div>
-
-                    <% } %>
-
-              </div>
+                  <% } %>
             </div>
-
-            <% } %>
-              <% } %>
-
-                <div class="progress-bar bg-info" id="progress-inner" role="progressbar"
-                  style="width: <%=100 * (req_satified_counter/reqs.length)%>%" aria-valuenow="25" aria-valuemin="0"
-                  aria-valuemax="100">
-                  <%=Math.round(100 * (req_satified_counter/reqs.length))%> %
-                </div>
-                <p class="lead" id="summary">
-                  <%=req_satified_counter%> Requirments Satisfied
-                </p>
-                <script>
-                  var progress_parent = document.getElementById("progress");
-                  var progress_child = document.getElementById("progress-inner");
-                  progress_parent.appendChild(progress_child);
-                  var progress_parent = document.getElementById("summary-tron");
-                  var progress_child = document.getElementById("summary");
-                  progress_parent.appendChild(progress_child);
-                </script>
-
+          </div>
+          <% } %>
       </div>
       <br>
 

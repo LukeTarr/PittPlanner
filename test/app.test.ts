@@ -167,6 +167,9 @@ test("registers, logs in, tracks classes and degree progress, and logs out", asy
   assert.match(dashboard.text, /INFSCI 1570/);
   assert.match(dashboard.text, /3 Credit Hours Complete/);
   assert.match(dashboard.text, /Requirement Satisfied/);
+  assert.match(dashboard.text, /Requirements Satisfied/);
+  assert.match(dashboard.text, /progress-bar bg-info/);
+  assert.doesNotMatch(dashboard.text, /<script>|document\.|appendChild/);
 
   await agent.post("/remove").type("form").send({ class: "INFSCI 1570" }).expect(302);
   assert.doesNotMatch((await agent.get("/dashboard").expect(200)).text, /INFSCI 1570/);
