@@ -233,10 +233,29 @@ export function createApp({ sessionSecret, sessionStore }: { sessionSecret: stri
   });
 
   app.get("/dashboard", auth, (req, res) => {
+    const user = authorizedUser(res);
+    const creditHours = user.classes.reduce(
+      (total, course) => total + (Number(course.credits) || 0),
+      0
+    );
+    const progress = requirements.map((requirement) => {
+      const classes = user.classes.filter((course) => course.requirement === requirement.name);
+      return {
+        requirement,
+        classes,
+        satisfied: classes.length >= requirement.amount,
+      };
+    });
+    const satisfiedCount = progress.filter((entry) => entry.satisfied).length;
+    const percent = requirements.length
+      ? Math.round((100 * satisfiedCount) / requirements.length)
+      : 100;
     res.render("dashboard", {
       user: req.session.userid,
-      reqs: requirements,
-      classes: authorizedUser(res).classes,
+      progress,
+      creditHours,
+      satisfiedCount,
+      percent,
     });
   });
 
